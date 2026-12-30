@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Цветок для тебя</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 45%,#3a1839 0%,#170d25 48%,#090914 100%);font-family:Georgia,serif;color:#fff}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.message{position:absolute;left:0;right:0;bottom:9%;text-align:center;padding:0 18px;opacity:0;animation:show 2s 5s forwards;text-shadow:0 2px 18px #ff9bcf}
+.message h1{font-weight:normal;font-size:clamp(25px,6vw,46px);margin:0 0 9px}
+.message p{font:14px Arial,sans-serif;letter-spacing:2px;color:#ffd8ec;margin:0}
+@keyframes show{to{opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="message"><h1>Цветок для тебя</h1><p>ПУСТЬ ТВОЙ ДЕНЬ БУДЕТ ПРЕКРАСНЫМ</p></div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+let w,h,dpr,particles=[],start=performance.now();
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);make()}
+function make(){
+ particles=[];const cx=w/2,cy=h*.43,scale=Math.min(w,h)*.31;
+ // Rose-like layered petals, built from softly glowing particles.
+ for(let layer=0;layer<5;layer++){
+  const count=850,rot=layer*.38,rad=scale*(.48+layer*.105);
+  for(let i=0;i<count;i++){
+   const t=Math.random()*Math.PI*2, u=Math.random();
+   const petal=Math.cos(5*t+rot);
+   const r=rad*(.25+.75*u)*(.72+.28*petal);
+   const x=cx+Math.cos(t)*r*(.72+.08*layer);
+   const y=cy+Math.sin(t)*r*.82;
+   const delay=Math.random()*3.2;
+   const pink=Math.random();
+   particles.push({x,y,delay,size:.7+Math.random()*1.8,
+    color:pink>.2?'rgba(255, '+Math.floor(165+Math.random()*75)+', '+Math.floor(205+Math.random()*45)+', ':'rgba(255,245,250,',
+    phase:Math.random()*6.28,drift:2+Math.random()*8});
+  }
+ }
+ // stem and two leaves
+ for(let i=0;i<430;i++){
+  const t=Math.random(),side=i%2?1:-1;
+  const x=cx+side*(Math.sin(t*Math.PI)*scale*.35)*t;
+  const y=cy+scale*.2+t*scale*1.35;
+  particles.push({x,y,delay:1+Math.random()*3,size:.7+Math.random()*1.4,color:'rgba(122,220,160,',phase:Math.random()*6.28,drift:2+Math.random()*5});
+ }
+}
+function draw(now){
+ ctx.clearRect(0,0,w,h);const elapsed=(now-start)/1000;
+ for(const p of particles){
+  const progress=Math.max(0,Math.min(1,(elapsed-p.delay)/2.8));
+  if(progress<=0)continue;
+  const ease=1-Math.pow(1-progress,3),alpha=Math.min(1,progress*1.8);
+  const x=w/2+(p.x-w/2)*ease+Math.sin(now*.0007+p.phase)*p.drift*(1-progress);
+  const y=(h*.43)+(p.y-h*.43)*ease+Math.cos(now*.0008+p.phase)*p.drift*(1-progress);
+  ctx.beginPath();ctx.fillStyle=p.color+alpha*.9+')';ctx.shadowBlur=7;ctx.shadowColor=p.color+'0.8)';
+  ctx.arc(x,y,p.size*(.35+.65*progress),0,Math.PI*2);ctx.fill();
+ }
+ ctx.shadowBlur=0;requestAnimationFrame(draw);
+}
+addEventListener('resize',resize);resize();requestAnimationFrame(draw);
+</script>
+</body></html>
